@@ -7,7 +7,7 @@ La versión web (https://danico9.github.io/playboard-report/) se publica sola co
 
 ### Añadido
 
-- **Novedades dentro de la app**: este registro se puede leer en la pantalla **Novedades** (menú lateral, grupo Documentación), con
+- **Novedades dentro de la app** (`3eed6c1`): este registro se puede leer en la pantalla **Novedades** (menú lateral, grupo Documentación), con
   un índice por fechas. El enlace lleva la marca **Nuevo** cuando hay novedades desde la última vez que la abriste en ese navegador.
 - **Registro de novedades** (`161e7d4`): este fichero, `CHANGELOG.md`.
 - **Exportar el periodo** (`ea54b95`): botón **⤓ Exportar** en el Resumen. Con el periodo y el entorno que estás viendo, descarga

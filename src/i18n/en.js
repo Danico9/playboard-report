@@ -208,6 +208,10 @@ export default {
   'Vídeo': 'Video',
   'Abrir trace': 'Open trace',
   'Pasos del test con imágenes de la pantalla': 'Test steps with screen images',
+  // ─── Novedades ───
+  'Novedades': "What's new",
+  'Hay novedades desde la última vez que las miraste': 'There is news since you last checked',
+  'Las novedades están escritas en castellano.': 'The release notes are written in Spanish.',
   // ─── Exportar ───
   'Exportar': 'Export',
   'Descargar el periodo y el entorno que estás viendo': 'Download the period and environment you are viewing',

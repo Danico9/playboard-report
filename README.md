@@ -402,7 +402,7 @@ Para publicarla en tu propio fork: activa GitHub Pages en *Settings › Pages �
 3. La interfaz es una SPA de React 19 con React Router y Recharts.
 4. En la versión web no hay servidor: un *service worker* (`web/sw.js`) ejecuta ese mismo `server/api.mjs` dentro del navegador, sobre la carpeta que eliges.
 
-Más detalle en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Las novedades de cada versión están en [CHANGELOG.md](CHANGELOG.md).
+Más detalle en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). Las novedades de cada versión están en [CHANGELOG.md](CHANGELOG.md), que también se puede leer dentro de la app, en **Novedades** (menú lateral): el enlace lleva la marca **Nuevo** cuando hay algo desde la última vez que la abriste.
 
 ## Solución de problemas
 

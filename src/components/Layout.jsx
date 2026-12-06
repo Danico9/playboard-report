@@ -8,6 +8,7 @@ import { setTheme, useTheme } from '../lib/theme'
 import { WEB_MODE, appUrl, changeFolder, reloadData, useWebGate } from '../lib/webMode'
 import { setLang, t, useLang } from '../i18n'
 import { COPYRIGHT } from '../config/author'
+import { useHasNews } from '../lib/changelog'
 
 const I = {
   overview: <path d="M3 13h4v8H3zM10 8h4v13h-4zM17 3h4v18h-4z" />,
@@ -18,6 +19,7 @@ const I = {
   modules: <path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" />,
   notes: <path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7" />,
   import: <path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" />,
+  news: <path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6-4.5-4.2 6.1-.7z" />,
   envs: <path d="M4 4h16v6H4zM4 14h16v6H4zM8 7h.01M8 17h.01" />,
 }
 
@@ -77,6 +79,7 @@ export default function Layout() {
   const newEnvs = pendingEnvironments(data).length
   const theme = useTheme()
   const lang = useLang()
+  const news = useHasNews()
   return (
     <div className="app">
       <aside className="sidebar">
@@ -109,6 +112,9 @@ export default function Layout() {
         </NavLink>
         <div className="nav-group">{t('Documentación')}</div>
         <NavLink to="/notas" className="nav-link"><Icon name="notes" />{t('Notas')}</NavLink>
+        <NavLink to="/novedades" className="nav-link">
+          <Icon name="news" />{t('Novedades')}{news && <span className="badge news" title={t('Hay novedades desde la última vez que las miraste')}>{t('Nuevo')}</span>}
+        </NavLink>
         <div className="sidebar-foot">
           <div className="seg lang-toggle" role="group" aria-label={t('Idioma')}>
             <button className={lang === 'es' ? 'on' : ''} onClick={() => setLang('es')} aria-pressed={lang === 'es'} title="Español">ES</button>

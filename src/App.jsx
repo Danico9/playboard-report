@@ -5,6 +5,7 @@ import Calendar from './pages/Calendar'
 import Runs from './pages/Runs'
 import RunDetail from './pages/RunDetail'
 import Compare from './pages/Compare'
+import Changelog from './pages/Changelog'
 import RunReport from './pages/RunReport'
 import Tests from './pages/Tests'
 import TestDetail from './pages/TestDetail'
@@ -37,6 +38,7 @@ export default function App() {
           <Route path="errores" element={<Errors />} />
           <Route path="modulos" element={<Modules />} />
           <Route path="notas/*" element={<Notes />} />
+          <Route path="novedades" element={<Changelog />} />
           <Route path="entornos" element={<Environments />} />
           <Route path="importar" element={<Import />} />
           <Route path="*" element={<Empty>{t('Página no encontrada.')}</Empty>} />

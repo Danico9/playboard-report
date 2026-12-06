@@ -134,11 +134,24 @@ function Welcome({ gate }) {
   )
 }
 
+// Al abrir o recargar la página con una carpeta ya elegida: solo un aviso mientras se lee (sin la bienvenida,
+// que daría la impresión de haber vuelto al inicio)
+function Loading({ message }) {
+  return (
+    <div className="web-loading" role="status">
+      <img src={appUrl('/favicon.svg')} alt="" />
+      <div className="muted">{t(message ?? 'Cargando…')}</div>
+    </div>
+  )
+}
+
 // Envuelve la app en la versión web: hasta que hay datos que mostrar, la bienvenida
 export default function WebGate({ children }) {
   const gate = useWebGate()
   useEffect(() => {
     startWeb()
   }, [])
-  return gate.phase === 'ready' ? children : <Welcome gate={gate} />
+  if (gate.phase === 'ready') return children
+  if (gate.phase === 'checking' || (gate.phase === 'loading' && gate.quiet)) return <Loading message={gate.message} />
+  return <Welcome gate={gate} />
 }

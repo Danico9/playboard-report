@@ -371,7 +371,7 @@ Diferencias con la app de escritorio:
 | | App de escritorio (`npm run dev`, ejecutable) | Versión web |
 |---|---|---|
 | Navegadores | Cualquiera | Chrome y Edge (otros navegadores, solo los datos de ejemplo) |
-| Reportes nuevos | Se detectan solos | Botón **Recargar datos** |
+| Reportes nuevos | Se detectan solos | Botón **Recargar datos** (recargar la página puede reutilizar los datos ya leídos) |
 | Importar zips y carpetas del CI | Sí; aparecen solos en **Importar** | Sí, igual; pulsa **Actualizar** para ver los nuevos, o añade los zips con **Añadir zips…** (los copia en `reports/`) |
 | Tu configuración (`*.local.js`) | Sí (salvo el ejecutable genérico) | No: módulos y notas con la configuración genérica |
 | Permiso de la carpeta | — | El navegador la recuerda, pero pide permiso de nuevo en cada sesión |

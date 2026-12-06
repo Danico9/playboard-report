@@ -76,7 +76,7 @@ async function boot() {
   await vfs.flush()
   vfs.dropContents(`${runsDir}/`) // los index.html ya procesados no hacen falta en memoria
   const timings = { runs: ids.length, parsed: stale.length, readMs: Math.round(t.read - t.start), totalMs: Math.round(performance.now() - t.start) }
-  return { api, timings, logs }
+  return { api, timings, logs, key: cacheName(root) }
 }
 
 // Zips y carpetas sueltas de reports/ (lo que lista «Importar»): de los zips basta con el tamaño y la fecha (se leen
@@ -250,9 +250,12 @@ async function handle(request, path) {
   try {
     // Sin avisos en vivo: 204 hace que EventSource no vuelva a intentarlo (la app web no lo abre, por si acaso)
     if (path === '/api/events') return new Response(null, { status: 204 })
-    // Vuelve a leer la carpeta (botón «Recargar datos» y al elegir carpeta)
+    // Vuelve a leer la carpeta (botón «Recargar datos» y al elegir carpeta). Con ?reuse=1 (al abrir o recargar la
+    // página) se aprovecha lo ya cargado de esa misma carpeta si el navegador no ha parado aún el service worker
     if (path === '/api/web/reload') {
-      state = null
+      const reuse = new URL(request.url).searchParams.get('reuse') === '1'
+      const root = reuse && state ? await getRoot() : null
+      if (!root || state.key !== cacheName(root)) state = null
       await ensureState()
       return json(state.timings)
     }

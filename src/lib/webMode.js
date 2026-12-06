@@ -20,6 +20,7 @@ export const ROUTER_BASENAME = BASE.replace(/\/$/, '')
 
 // ─── Estado de la carpeta ───
 // phase: 'checking' | 'welcome' | 'loading' | 'ready'   (los mensajes de 'loading' se guardan en castellano y se traducen al mostrarlos)
+//   loading: { message, quiet }   (quiet: al abrir la página con la carpeta ya elegida, sin la bienvenida)
 //   welcome: { saved: { name, kind } | null, error }
 //   ready:   { folder: { name, kind, notes }, timings }
 
@@ -52,10 +53,12 @@ async function registerWorker() {
   }
 }
 
-async function readFolder(root, message) {
-  setGate({ phase: 'loading', message })
+// quiet: al abrir o recargar la página con una carpeta ya elegida, que se muestre solo «Leyendo la carpeta…» (no la
+// bienvenida entera) y que se aproveche lo que el service worker tenga ya cargado (reuse=1, ver web/sw.js)
+async function readFolder(root, message, { quiet = false } = {}) {
+  setGate({ phase: 'loading', message, quiet })
   await registerWorker()
-  const r = await fetch(appUrl('api/web/reload'))
+  const r = await fetch(appUrl(quiet ? 'api/web/reload?reuse=1' : 'api/web/reload'))
   const data = await r.json().catch(() => ({}))
   if (!r.ok) throw new Error(data.error ?? `${r.status} ${r.statusText}`)
   const dir = root.kind === 'opfs' ? await (await navigator.storage.getDirectory()).getDirectoryHandle(root.name) : root.handle
@@ -75,7 +78,7 @@ export async function startWeb() {
     if (!webSupported()) return setGate({ phase: 'welcome', saved: null, error: null })
     const root = await getRoot()
     const granted = root && (root.kind === 'opfs' || (await root.handle.queryPermission({ mode: 'readwrite' })) === 'granted')
-    if (granted) await readFolder(root, 'Leyendo la carpeta…')
+    if (granted) await readFolder(root, 'Leyendo la carpeta…', { quiet: true })
     else setGate({ phase: 'welcome', saved: savedInfo(root), error: null })
   } catch (e) {
     await fail(e)

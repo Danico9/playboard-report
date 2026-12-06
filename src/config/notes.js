@@ -52,6 +52,8 @@ export function noteLabel(notePath) {
 export const KNOWN_ISSUES_NOTE = local.KNOWN_ISSUES_NOTE ?? 'KNOWN-ISSUES.md'
 // Histórico por spec: cada «## <nombre-del-spec>» se enlaza desde la ficha del test
 export const HISTORY_NOTE = local.HISTORY_NOTE ?? 'HISTORY.md'
-// Cobertura: cada «## Ámbito» se muestra como una barra en la portada de Notas, con los números del encabezado
-// («## Ámbito — N casos · M ✅») o contando los casos de sus tablas y listas (ver src/lib/coverage.js)
-export const COVERAGE_NOTE = local.COVERAGE_NOTE ?? 'COVERAGE.md'
+// Cobertura: una tarjeta por nota en la portada de Notas (las que existan). Cada «## Ámbito» es una barra, con los números
+// del encabezado («## Ámbito — N casos · M ✅») o contando los casos de sus tablas y listas; o, si la nota trae una tabla
+// con una columna de porcentajes (un resumen por módulo), una barra por fila (ver src/lib/coverage.js).
+// En notes.local.js, COVERAGE_NOTE puede ser una ruta o una lista de rutas.
+export const COVERAGE_NOTES = [].concat(local.COVERAGE_NOTE ?? ['COVERAGE.md', 'AUTOMATION.md'])

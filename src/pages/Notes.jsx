@@ -3,7 +3,7 @@ import { Link, NavLink, useLocation, useNavigate, useParams, useSearchParams } f
 import Markdown from '../components/Markdown'
 import { Empty, ErrorBox, Loading } from '../components/ui'
 import { NotesHelp } from '../components/Help'
-import { COVERAGE_NOTE, categoryOf, categoryRank, noteLabel } from '../config/notes'
+import { COVERAGE_NOTES, categoryOf, categoryRank, noteLabel } from '../config/notes'
 import { useNoteFile, useNotesIndex, useResource } from '../lib/store'
 import { fmtDate } from '../lib/format'
 import { parseCoverage } from '../lib/coverage'
@@ -132,27 +132,53 @@ function Highlight({ text, q }) {
   return <>{text.slice(0, i)}<mark>{text.slice(i, i + q.length)}</mark>{text.slice(i + q.length)}</>
 }
 
-function Coverage({ notes }) {
-  const note = notes.find((n) => n.path === COVERAGE_NOTE)
-  const res = useNoteFile(note ? COVERAGE_NOTE : null)
-  const rows = useMemo(() => (note && res.data ? parseCoverage(res.data, note.headings ?? []) : []), [note, res.data])
-  if (!rows.length) return null
+// Barra de cobertura (0–100) o vacía si no hay porcentaje
+function CoverageBar({ pct }) {
+  return (
+    <span style={{ flex: 1, height: 10, background: 'var(--surface-2)', borderRadius: 4, overflow: 'hidden' }}>
+      {pct != null && <span style={{ display: 'block', height: '100%', width: `${pct}%`, background: 'var(--accent)', borderRadius: '0 4px 4px 0' }} />}
+    </span>
+  )
+}
+
+// Una tarjeta por nota de cobertura (COVERAGE_NOTES): casos por apartado o tabla de porcentajes (ver lib/coverage.js)
+function Coverage({ notes, path }) {
+  const note = notes.find((n) => n.path === path)
+  const res = useNoteFile(note ? path : null)
+  const coverage = useMemo(() => (note && res.data ? parseCoverage(res.data, note.headings ?? []) : null), [note, res.data])
+  if (!coverage) return null
+  const pctText = (n) => `${Math.round(n)}${getLang() === 'en' ? '%' : ' %'}`
+  const rowLink = (slug) => `/notas/${path}${slug ? `#${slug}` : ''}`
+  const rowStyle = { color: 'inherit', textDecoration: 'none' }
+
   return (
     <div className="card">
       <div className="card-head">
-        <div><h2>{t('Cobertura por ámbito')}</h2><p>{t('Casos automatizados (✅) por apartado de')} <code>{COVERAGE_NOTE}</code>{t(': los números del encabezado o, si no los tiene, los casos contados en sus tablas y listas.')}</p></div>
-        <Link className="btn" to={`/notas/${COVERAGE_NOTE}`}>{t('Abrir nota')}</Link>
+        {coverage.kind === 'cases'
+          ? <div><h2>{t('Cobertura por ámbito')}</h2><p>{t('Casos automatizados (✅) por apartado de')} <code>{path}</code>{t(': los números del encabezado o, si no los tiene, los casos contados en sus tablas y listas.')}</p></div>
+          : <div><h2>{t('Porcentaje automatizado')}</h2><p>{t('Según la tabla de porcentajes de')} <code>{path}</code>.</p></div>}
+        <Link className="btn" to={`/notas/${path}`}>{t('Abrir nota')}</Link>
       </div>
       <div className="stack" style={{ gap: 8 }}>
-        {rows.map((r) => (
-          <Link key={r.slug} to={`/notas/${COVERAGE_NOTE}#${r.slug}`} className="row" style={{ color: 'inherit', textDecoration: 'none' }} title={`${t('{a} de {b} casos', { a: r.done, b: r.total })} · ${r.source === 'heading' ? t('según el encabezado') : t('contados en el apartado')}`}>
-            <span className="truncate" style={{ width: 260, flex: 'none' }}>{r.name}</span>
-            <span style={{ flex: 1, height: 10, background: 'var(--surface-2)', borderRadius: 4, overflow: 'hidden' }}>
-              <span style={{ display: 'block', height: '100%', width: `${(r.done / r.total) * 100}%`, background: 'var(--accent)', borderRadius: '0 4px 4px 0' }} />
-            </span>
-            <span className="num small" style={{ width: 130 }}>{r.done} / {r.total} · <b>{Math.round((r.done / r.total) * 100)}{getLang() === 'en' ? '%' : ' %'}</b></span>
-          </Link>
-        ))}
+        {coverage.kind === 'cases'
+          ? coverage.rows.map((r) => (
+            <Link key={r.slug} to={rowLink(r.slug)} className="row" style={rowStyle} title={`${t('{a} de {b} casos', { a: r.done, b: r.total })} · ${r.source === 'heading' ? t('según el encabezado') : t('contados en el apartado')}`}>
+              <span className="truncate" style={{ width: 260, flex: 'none' }}>{r.name}</span>
+              <CoverageBar pct={(r.done / r.total) * 100} />
+              <span className="num small" style={{ width: 130 }}>{r.done} / {r.total} · <b>{pctText((r.done / r.total) * 100)}</b></span>
+            </Link>
+          ))
+          : coverage.rows.map((r, i) => {
+            const extra = r.extra.map((x) => `${x.label}: ${x.value}`).join(' · ')
+            return (
+              <Link key={`${r.slug}-${i}`} to={rowLink(r.slug)} className="row" style={rowStyle} title={[r.name, r.raw, extra].filter(Boolean).join(' · ')}>
+                <span className="truncate" style={{ width: 260, flex: 'none' }}>{r.name}</span>
+                <CoverageBar pct={r.pct} />
+                <span className="num small" style={{ width: 56 }}><b>{r.pct != null ? pctText(r.pct) : r.raw || '—'}</b></span>
+                <span className="truncate small muted" style={{ width: 220, flex: 'none' }}>{extra}</span>
+              </Link>
+            )
+          })}
       </div>
     </div>
   )
@@ -167,7 +193,7 @@ function Landing({ notes }) {
         <p className="text-2">{t('{n} ficheros Markdown de notes/. Se actualizan solos al editarlos.', { n: notes.length })}</p>
       </div>
       <NotesHelp open={notes.length === 0} />
-      <Coverage notes={notes} />
+      {COVERAGE_NOTES.map((path) => <Coverage key={path} notes={notes} path={path} />)}
       <div className="card">
         <div className="card-head"><h2>{t('Modificadas recientemente')}</h2></div>
         <ul className="list">

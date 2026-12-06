@@ -208,6 +208,8 @@ export default {
   'Vídeo': 'Video',
   'Abrir trace': 'Open trace',
   'Pasos del test con imágenes de la pantalla': 'Test steps with screen images',
+  'Porcentaje automatizado': 'Automated percentage',
+  'Según la tabla de porcentajes de': 'According to the percentage table in',
   'Timeline por worker': 'Timeline by worker',
   'Cuándo se ejecutó cada test en cada worker. Clic en una barra para ver el test.': 'When each test ran on each worker. Click a bar to see the test.',
   'Ocultar': 'Hide',

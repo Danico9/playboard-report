@@ -170,10 +170,13 @@ Funciones opcionales si existen ciertas notas (rutas relativas a `notes/`; se pu
 | `KNOWN-ISSUES.md` | Los tests que menciona por su identificador (p. ej. `flows-020` o `crud 8`) se marcan como *fallo conocido* en los reportes, con sus enlaces a Jira. |
 | `HISTORY.md` | Cada sección `## <nombre-del-spec>` se enlaza desde la ficha del test. |
 | `COVERAGE.md` | Cada encabezado `##` es un ámbito y se muestra como barra de cobertura (ver abajo). |
+| `AUTOMATION.md` | Otra nota de cobertura (misma tarjeta, ver abajo); útil para un resumen con el % automatizado por módulo. |
 
-### Cobertura por ámbito (`COVERAGE.md`)
+### Cobertura por ámbito (`COVERAGE.md`, `AUTOMATION.md`)
 
-Sirve para cualquier proyecto: solo hace falta una nota con un apartado `##` por ámbito (módulo, pantalla, épica…). Si quieres usar otra nota, cambia su ruta con `COVERAGE_NOTE` en `src/config/notes.local.js`. Los números de cada ámbito salen de:
+La portada de Notas muestra una tarjeta por cada nota de cobertura que exista. Para usar otras, pon su ruta (o una lista de rutas) en `COVERAGE_NOTE` de `src/config/notes.local.js`. Cada nota puede tener uno de estos dos formatos.
+
+**Casos por apartado.** Sirve para cualquier proyecto: solo hace falta un apartado `##` por ámbito (módulo, pantalla, épica…). Los números de cada ámbito salen de:
 
 1. **El encabezado**, si los trae: `## Pagos — 28 casos · 19 ✅` (también vale `cases`, y `–` o `-` en vez de `—`). Tienen prioridad, así que puedes aplicar tus propios criterios, como excluir casos o sumar otros.
 2. **Si no**, se cuentan los casos del apartado, incluidos sus subapartados:
@@ -192,6 +195,15 @@ Sirve para cualquier proyecto: solo hace falta una nota con un apartado `##` por
 
 - [x] Tarjetas guardadas
 - [ ] Autenticación 3DS
+```
+
+**Tabla de porcentajes.** Si la nota tiene una tabla con una columna de porcentajes (`88%`, `~88 %`), como un resumen ejecutivo por módulo, se dibuja una barra por fila. El nombre es la primera columna (si es un enlace a un apartado de la nota, la barra lleva a él) y el resto de columnas se muestran como texto. Si una nota tiene los dos formatos, mandan los casos cuando los encabezados traen sus números; si no, el formato que dé más filas.
+
+```md
+| Módulo | Specs | % automatizado | Estado |
+|---|---|---|---|
+| [Pagos](#pagos) | 2 | ~70% | 🔧 En curso |
+| [Checkout](#checkout) | 2 | ~64% | 🔧 En curso |
 ```
 
 Cada barra enlaza con su apartado de la nota. Los apartados sin números ni casos no se muestran.

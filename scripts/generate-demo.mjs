@@ -401,6 +401,7 @@ Estas notas son **datos de demostración**. Sustitúyelas por las tuyas copiando
 | [Fallos conocidos](KNOWN-ISSUES.md) | Tests que fallan por bugs ya reportados |
 | [Histórico](HISTORY.md) | Cambios relevantes de cada spec |
 | [Cobertura](COVERAGE.md) | Casos automatizados por ámbito |
+| [Automatización](AUTOMATION.md) | Porcentaje automatizado por módulo |
 `,
   'guides/RUNNING.md': `# Guía de ejecución
 
@@ -472,6 +473,71 @@ Revisar flows-007: el paso 3 (marcar como enviado) falla de forma intermitente y
 ## flows-007-008-orders-lifecycle.spec.ts
 
 - Cadena serial: si un paso falla, los siguientes se marcan como saltados.
+`,
+  'AUTOMATION.md': `# Porcentaje automatizado por módulo
+
+Resumen ejecutivo: la app dibuja una barra por fila de esta tabla (la columna de porcentajes) en la portada de Notas.
+
+| Módulo | Specs | % automatizado | Estado |
+|---|---|---|---|
+| [Autenticación](#autenticación) | 2 | ~92% | ✅ Completo |
+| [Catálogo y búsqueda](#catálogo-y-búsqueda) | 4 | ~78% | ✅ Completo |
+| [Carrito y cupones](#carrito-y-cupones) | 3 | ~85% | ✅ Completo |
+| [Checkout](#checkout) | 2 | ~64% | 🔧 En curso |
+| [Pagos](#pagos) | 2 | ~70% | 🔧 En curso |
+| [Pedidos](#pedidos) | 2 | ~55% | 🔧 En curso |
+| [Administración](#administración) | 1 | ~38% | 🔧 En curso |
+| [Notificaciones](#notificaciones) | 1 | N/A | ⏳ Pendiente |
+
+## Autenticación
+
+**Specs:** \`crud-001\`, \`crud-002\`
+
+### ✅ Automatizado
+- Login con credenciales válidas e inválidas
+- Bloqueo tras 5 intentos fallidos
+
+### ❌ No automatizado
+- Login con doble factor
+
+## Catálogo y búsqueda
+
+### ✅ Automatizado
+- Filtros por categoría y precio
+- Búsqueda con autocompletado
+
+### ❌ No automatizado
+- Comparador de productos
+
+## Carrito y cupones
+
+### ✅ Automatizado
+- Añadir, quitar y cambiar cantidades
+- Cupones de porcentaje e importe fijo
+
+## Checkout
+
+### ❌ No automatizado
+- Direcciones de envío internacionales
+
+## Pagos
+
+### ❌ No automatizado
+- Pago con transferencia
+
+## Pedidos
+
+### ❌ No automatizado
+- Devoluciones parciales
+
+## Administración
+
+### ❌ No automatizado
+- Importar usuarios desde CSV
+
+## Notificaciones
+
+Pendiente de decidir qué se automatiza.
 `,
   'COVERAGE.md': `# Cobertura de casos de prueba
 

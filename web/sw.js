@@ -90,6 +90,13 @@ function looseEntry(rel, kind) {
 
 const isLoose = (name) => name !== 'playwright-reports' && !name.endsWith('.json')
 
+// Tras cada petición se libera lo leído de reports/ (reportes, zips), pero no los .json de la raíz (reviews.json,
+// environments.json): el servidor los vuelve a leer en cada petición y, sin contenido, los daría por vacíos
+// y el siguiente cambio sobrescribiría el fichero con solo esa marca
+function dropReports() {
+  for (const name of vfs.readdirSync(REPORTS)) if (!name.endsWith('.json')) vfs.dropContents(`${REPORTS}/${name}`)
+}
+
 // Sin avisos del disco: antes de listar o importar se vuelve a mirar qué hay suelto en reports/ y se leen los zips
 async function loadLoose() {
   for (const name of vfs.readdirSync(REPORTS)) if (isLoose(name)) vfs.forget(`${REPORTS}/${name}`)
@@ -259,7 +266,7 @@ async function handle(request, path) {
     if (path === '/api/zips' || importing) await loadLoose()
     const res = await runMiddleware(request, path)
     await vfs.flush()
-    vfs.dropContents(`${REPORTS}/`)
+    dropReports()
     // Tras importar se han movido y borrado ficheros: la siguiente petición vuelve a leer la carpeta
     if (importing) state = null
     return res

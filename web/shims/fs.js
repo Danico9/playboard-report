@@ -68,9 +68,10 @@ export function forget(prefix) {
   for (const d of [...dirs]) if (d === prefix || d.startsWith(prefix + '/')) dirs.delete(d)
 }
 
-// Libera el contenido de los ficheros bajo prefix (se quedan su tamaño y fecha; se pueden volver a cargar con loadContent)
+// Libera el contenido del fichero o carpeta prefix (se quedan su tamaño y fecha; se pueden volver a cargar con loadContent)
 export function dropContents(prefix) {
-  for (const [p, f] of files) if (p.startsWith(prefix) && f.handle && !dirty.has(p)) f.data = null
+  const dir = prefix.endsWith('/') ? prefix : prefix + '/'
+  for (const [p, f] of files) if ((p === prefix || p.startsWith(dir)) && f.handle && !dirty.has(p)) f.data = null
 }
 
 async function handleFor(p, create) {

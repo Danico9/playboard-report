@@ -1,6 +1,7 @@
 import { Fragment, useMemo, useState } from 'react'
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import TestDrawer from '../components/TestDrawer'
+import WorkerTimeline from '../components/WorkerTimeline'
 import { Empty, ErrorBox, Kpi, Loading, ModuleTag, Pagination, StatusBar, StatusChip } from '../components/ui'
 import { STATUS, STATUS_ORDER } from '../config/status'
 import { moduleName, moduleOfTest } from '../config/modules'
@@ -191,6 +192,8 @@ export default function RunDetail() {
           ))}
         </div>
       </div>
+
+      <WorkerTimeline tests={tests} timeZone={summary?.timeZone} onOpen={openTest} />
 
       <div className="card flush">
         <div className="card-head" style={{ flexWrap: 'wrap', paddingBottom: 12 }}>

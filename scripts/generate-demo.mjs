@@ -27,6 +27,8 @@ function mulberry32(seed) {
 }
 const rand = mulberry32(20260927)
 const between = (a, b) => a + rand() * (b - a)
+// Pausa entre tests de un worker: generador aparte, para no cambiar qué falla en cada ejecución (lo decide rand)
+const gapRand = mulberry32(7)
 const hash = (s, n = 20) => crypto.createHash('sha1').update(s).digest('hex').slice(0, n)
 
 // ─── Suite ficticia ───
@@ -254,8 +256,12 @@ function buildRun(start, runIndex) {
   const files = []
   const details = {}
   const stats = { total: 0, expected: 0, unexpected: 0, flaky: 0, skipped: 0 }
-  let clock = start.getTime() + 4000
-  let busy = 0
+  // 4 workers como en Playwright: cada intento va al primero que queda libre y, tras un fallo, ese worker se
+  // reinicia con un workerIndex nuevo (por eso hay más workerIndex que workers; el timeline reconstruye los carriles)
+  const WORKERS = 4
+  const laneFree = Array(WORKERS).fill(start.getTime() + 4000)
+  const laneWorker = Array.from({ length: WORKERS }, (_, i) => i)
+  let nextWorker = WORKERS
 
   for (const spec of SPECS) {
     const fileId = hash(spec.file)
@@ -272,6 +278,13 @@ function buildRun(start, runIndex) {
         let outcome
         const attempt = (status, retry, error) => {
           const duration = Math.round(baseDur * 1000 * between(0.8, 1.35) * (b.slow ? 1.4 : 1))
+          const lane = laneFree.indexOf(Math.min(...laneFree))
+          // Un reintento empieza después de que acabe el intento anterior del mismo test
+          const prev = results.at(-1)
+          const clock = Math.max(laneFree[lane], prev ? Date.parse(prev.startTime) + prev.duration + 500 : 0)
+          const workerIndex = laneWorker[lane]
+          laneFree[lane] = clock + duration + Math.round(150 + gapRand() * 750)
+          if (status !== 'passed') laneWorker[lane] = nextWorker++
           const attachments = []
           if (error) {
             const shot = `data/${hash(`${id}${testId}${retry}`, 40)}.png`
@@ -288,20 +301,18 @@ function buildRun(start, runIndex) {
           }
           attachments.push({ name: 'stdout', contentType: 'text/plain', body: `Iniciando «${title}» en https://${host}/…\nUsuario de prueba: demo+${runIndex}@example.com\n${error ? 'Fallo detectado, guardando captura.\n' : 'Completado.\n'}` })
           const r = {
-            duration, startTime: new Date(clock).toISOString(), retry, workerIndex: runIndex % 4,
+            duration, startTime: new Date(clock).toISOString(), retry, workerIndex,
             status, errors: error ? [{ message: error }] : [], annotations: [], attachments, steps: [],
           }
-          clock += duration / 4
-          busy += duration
           return r
         }
 
         if (b.skip) {
           annotations.push({ type: 'skip', description: b.skip })
-          results.push({ duration: 0, startTime: new Date(clock).toISOString(), retry: 0, workerIndex: -1, status: 'skipped', errors: [], annotations: [], attachments: [], steps: [] })
+          results.push({ duration: 0, startTime: new Date(Math.min(...laneFree)).toISOString(), retry: 0, workerIndex: -1, status: 'skipped', errors: [], annotations: [], attachments: [], steps: [] })
           outcome = 'skipped'
         } else if (chainBroken) {
-          results.push({ duration: 0, startTime: new Date(clock).toISOString(), retry: 0, workerIndex: -1, status: 'skipped', errors: [], annotations: [], attachments: [], steps: [] })
+          results.push({ duration: 0, startTime: new Date(Math.min(...laneFree)).toISOString(), retry: 0, workerIndex: -1, status: 'skipped', errors: [], annotations: [], attachments: [], steps: [] })
           outcome = 'skipped'
         } else {
           const broken = (b.brokenBetween && day >= b.brokenBetween[0] && day <= b.brokenBetween[1]) || (b.brokenFrom && day >= b.brokenFrom)
@@ -354,7 +365,7 @@ function buildRun(start, runIndex) {
       actualWorkers: 4,
     },
     startTime: start.getTime(),
-    duration: busy / 4 + 20000,
+    duration: Math.max(...laneFree) - start.getTime() + 2000,
     files,
     projectNames: ['chromium', 'firefox', 'chromium-chains'],
     stats: { ...stats, ok: stats.unexpected === 0 },

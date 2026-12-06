@@ -259,6 +259,29 @@ table.table { width: 100%; border-collapse: collapse; }
 .ansi.wrap-lines { white-space: pre-wrap; word-break: break-word; }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+/* Timeline por worker (components/WorkerTimeline.jsx): etiquetas fijas a la izquierda y barras con scroll horizontal */
+.tl-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
+.tl-labels { display: flex; flex-direction: column; padding-top: 22px; }
+.tl-label { height: 28px; display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; color: var(--text-2); }
+.tl-scroll { overflow-x: auto; padding-bottom: 4px; }
+.tl { position: relative; min-width: 100%; }
+.tl-axis { position: relative; height: 22px; border-bottom: 1px solid var(--border); }
+.tl-tick { position: absolute; top: 3px; padding-left: 3px; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.tl-gridline { position: absolute; top: 22px; bottom: 0; width: 1px; background: var(--border); pointer-events: none; }
+.tl-lane { position: relative; height: 28px; border-bottom: 1px dashed var(--border); }
+.tl-bar {
+  position: absolute; top: 5px; height: 18px; min-width: 2px; padding: 0; overflow: hidden; cursor: pointer;
+  border-radius: 3px; font-size: 11px; line-height: 16px; text-align: center; font-weight: 700;
+}
+.tl-bar.passed { background: var(--passed-soft); border: 1px solid var(--passed); }
+.tl-bar.flaky { background: var(--flaky-soft); border: 1px solid var(--flaky); color: var(--flaky-text); }
+.tl-bar.failed { background: var(--failed-soft); border: 1px solid var(--failed); color: var(--failed-text); }
+.tl-bar:hover, .tl-bar:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; z-index: 1; }
+.tl-swatch { display: inline-block; width: 18px; height: 14px; border-radius: 3px; font-size: 10px; line-height: 12px; text-align: center; font-weight: 700; }
+.tl-swatch.passed { background: var(--passed-soft); border: 1px solid var(--passed); }
+.tl-swatch.flaky { background: var(--flaky-soft); border: 1px solid var(--flaky); color: var(--flaky-text); }
+.tl-swatch.failed { background: var(--failed-soft); border: 1px solid var(--failed); color: var(--failed-text); }
+
 /* Pasos de la traza (components/TraceSteps.jsx): lista a la izquierda, imagen a la derecha */
 .trace-steps { display: grid; grid-template-columns: minmax(220px, 2fr) 3fr; gap: 14px; align-items: start; }
 .trace-step-list { list-style: none; margin: 0; padding: 4px; max-height: 520px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }

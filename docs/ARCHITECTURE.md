@@ -187,6 +187,15 @@ Navegador ── App React (src/, VITE_PLAYBOARD_WEB) ──fetch <base>/api/*, 
 | `VITE_PLAYBOARD_WEB` | La pone `build:web`: versión web (bienvenida, service worker, «Añadir zips…» en Importar) |
 | `PLAYBOARD_WEB_BASE` | Base de la versión web (p. ej. `playboard-report`), si no se pasa `--base` |
 
+## Timeline por worker (`src/lib/timeline.js`, `components/WorkerTimeline.jsx`)
+
+En el detalle de una ejecución, con los intentos de `runs/<id>.json` (`startTime`, `duration`, `worker`, `status`); los saltados no salen. El `worker` es el `workerIndex`
+de Playwright, que cambia cada vez que reinicia un worker (tras cada fallo), y el reporte HTML no trae `parallelIndex`: `buildTimeline()` agrupa los intentos por
+`workerIndex` (van seguidos en el mismo worker) y coloca cada grupo, por orden de inicio, en la fila que lleve más tiempo libre (con 1,5 s de margen por los relojes)
+o en una nueva. Salen tantas filas como workers hubo a la vez. Barras en HTML/CSS con los tokens de estado (fallido con ✕, flaky con ↻), zoom ×1–×8 con scroll horizontal
+y ocupación de cada worker. La demo reparte los intentos entre 4 workers como Playwright (primero libre; `workerIndex` nuevo tras un fallo) con un generador aparte,
+para no cambiar qué falla en cada ejecución.
+
 ## Pasos de una traza (`src/lib/trace.js`, `components/TraceSteps.jsx`)
 
 En el panel del test (`TestDrawer`), «Pasos del test con imágenes de la pantalla» lee la traza en el navegador cuando se despliega (el mismo `…/data/<sha1>.zip` de «Descargar trace»,

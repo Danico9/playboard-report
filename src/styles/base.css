@@ -259,6 +259,22 @@ table.table { width: 100%; border-collapse: collapse; }
 .ansi.wrap-lines { white-space: pre-wrap; word-break: break-word; }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+/* Pasos de la traza (components/TraceSteps.jsx): lista a la izquierda, imagen a la derecha */
+.trace-steps { display: grid; grid-template-columns: minmax(220px, 2fr) 3fr; gap: 14px; align-items: start; }
+.trace-step-list { list-style: none; margin: 0; padding: 4px; max-height: 520px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+.trace-step {
+  width: 100%; display: flex; gap: 8px; align-items: baseline; justify-content: space-between; text-align: left;
+  border: 0; border-radius: 6px; background: transparent; color: var(--text); padding: 5px 10px; cursor: pointer; font: inherit; font-size: 12.5px;
+}
+.trace-step:hover { background: var(--surface-2); }
+.trace-step.on { background: var(--accent-soft); }
+.trace-step.failed { color: var(--failed-text); }
+.trace-step-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.trace-step-time { flex: none; color: var(--text-2); font-size: 11.5px; }
+.trace-step-view { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.trace-step-title-full { font-size: 13px; word-break: break-word; }
+.trace-step-img { width: 100%; border-radius: 8px; border: 1px solid var(--border); cursor: zoom-in; display: block; background: var(--surface); }
+@media (max-width: 760px) { .trace-steps { grid-template-columns: 1fr; } .trace-step-list { max-height: 260px; } }
 .test-video { width: 100%; max-height: 480px; border-radius: 8px; border: 1px solid var(--border); background: var(--code-bg); display: block; }
 .shots img { width: 100%; border-radius: 8px; border: 1px solid var(--border); cursor: zoom-in; display: block; }
 .lightbox { position: fixed; inset: 0; z-index: 60; background: rgba(0, 0, 0, 0.88); display: grid; place-items: center; cursor: zoom-out; padding: 24px; }

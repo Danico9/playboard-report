@@ -187,9 +187,24 @@ Navegador ── App React (src/, VITE_PLAYBOARD_WEB) ──fetch <base>/api/*, 
 | `VITE_PLAYBOARD_WEB` | La pone `build:web`: versión web (bienvenida, service worker, «Añadir zips…» en Importar) |
 | `PLAYBOARD_WEB_BASE` | Base de la versión web (p. ej. `playboard-report`), si no se pasa `--base` |
 
+## Pasos de una traza (`src/lib/trace.js`, `components/TraceSteps.jsx`)
+
+En el panel del test (`TestDrawer`), «Pasos del test con imágenes de la pantalla» lee la traza en el navegador cuando se despliega (el mismo `…/data/<sha1>.zip` de «Descargar trace»,
+por `/reports/**`, así que funciona igual en dev, ejecutable y web) con `fflate`, sin pasar por la API ni guardar nada:
+
+- `test.trace` (test runner): los pasos (`before`/`after` con `callId`, `parentId`, `title`, `error`). Se ocultan los grupos `configuration`/`getter` (como el visor de Playwright)
+  y lo que hay dentro de los hooks. Sin `test.trace` (traza grabada sin `@playwright/test`) se usan las acciones del navegador.
+- `<n>-trace.trace` (cada contexto): `stepId` → `pageId` de cada acción y los `screencast-frame` (`sha1`, `frameSwapWallTime`). Cada `.trace` empieza con `context-options`
+  (`wallTime` y `monotonicTime`), con lo que todo se pasa a hora real.
+- Imagen «antes» = último fotograma de esa página hasta el inicio del paso; «después» = último hasta el final + 250 ms (lo que tarda en pintarse). Solo se descomprimen
+  esas imágenes (`resources/<sha1>`, segunda pasada de `unzipSync` con `filter`) y se sirven como `blob:` (se liberan al cerrar).
+
+No usa las capturas del DOM del visor de Playwright, que pueden no coincidir con la página real: Playwright guarda cada `<style>` sin atributos y, p. ej., un `<style media="print">`
+se aplica siempre en el visor.
+
 ## Datos de demostración
 
-`scripts/generate-demo.mjs` crea en `.demo/` unas 40 ejecuciones de una tienda online ficticia con el formato real de Playwright (zip embebido, capturas PNG y error-context), dos zips y una carpeta suelta pendientes de importar, un spec clasificado con el tag `@module:catalog`, dos entornos (las ejecuciones nocturnas contra `staging.…`, ya con nombre en `reports/environments.json`, y las de mediodía contra `qa.…`, pendiente de nombrar) y notas de ejemplo. Los datos son deterministas (semilla fija). `scripts/demo.mjs` los genera si faltan y arranca Vite con `PLAYBOARD_DATA_DIR=.demo` en el puerto 5174.
+`scripts/generate-demo.mjs` crea en `.demo/` unas 40 ejecuciones de una tienda online ficticia con el formato real de Playwright (zip embebido, capturas PNG y error-context), trazas mínimas en los fallos de las 10 últimas ejecuciones (`test.trace` + `0-trace.trace` + fotogramas PNG, para la vista de pasos; solo las últimas para que los datos de ejemplo de la web se copien rápido), dos zips y una carpeta suelta pendientes de importar, un spec clasificado con el tag `@module:catalog`, dos entornos (las ejecuciones nocturnas contra `staging.…`, ya con nombre en `reports/environments.json`, y las de mediodía contra `qa.…`, pendiente de nombrar) y notas de ejemplo. Los datos son deterministas (semilla fija). `scripts/demo.mjs` los genera si faltan y arranca Vite con `PLAYBOARD_DATA_DIR=.demo` en el puerto 5174.
 
 ## Idiomas (`src/i18n/`)
 

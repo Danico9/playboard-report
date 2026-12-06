@@ -6,6 +6,7 @@ import { HistoryStrip, StatusChip, ModuleTag } from './ui'
 import KnownIssues from './KnownIssues'
 import NoteLinks from './NoteLinks'
 import { ReviewPanel } from './Review'
+import TraceSteps from './TraceSteps'
 import { SKIP_REASON, STATUS } from '../config/status'
 import { moduleOfTest } from '../config/modules'
 import { fmtDate, fmtDuration, plural } from '../lib/format'
@@ -31,6 +32,17 @@ function ErrorContext({ url }) {
   if (res.status === 'loading') return <div className="muted small">{t('Cargando…')}</div>
   if (res.status === 'error') return <div className="muted small">{t('No se pudo cargar el error-context.')}</div>
   return <Markdown>{res.data ?? ''}</Markdown>
+}
+
+// Pasos del test con sus imágenes: la traza se lee solo al abrirlo (puede ocupar decenas de MB)
+function StepsFold({ url, openShot }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <details className="fold" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>{t('Pasos del test con imágenes de la pantalla')}</summary>
+      {open && <TraceSteps url={url} openShot={openShot} />}
+    </details>
+  )
 }
 
 function Attempt({ attempt, runId, openShot, timeZone }) {
@@ -68,6 +80,8 @@ function Attempt({ attempt, runId, openShot, timeZone }) {
           <video className="test-video" src={base + attempt.video} controls preload="metadata" />
         </section>
       )}
+
+      {attempt.trace && <StepsFold key={attempt.trace} url={base + attempt.trace} openShot={openShot} />}
 
       {(attempt.trace || attempt.video) && (
         <div className="row wrap">

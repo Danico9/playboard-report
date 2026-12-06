@@ -48,6 +48,7 @@ El reporte HTML de Playwright es muy completo, pero solo muestra una ejecución.
 - **Detalle de ejecución:** desglose por módulo y lista de tests con filtros (el botón **Todos** marca a la vez pasados, flaky, fallidos y saltados) y agrupación (con la opción **Con todo su describe**, como en Tests). Cada test abre un panel con:
   - el error con sus colores, las capturas, el vídeo (con controles para adelantar y atrasar), el contexto del error y el stdout;
   - el botón **Abrir trace**, que abre la traza en el visor de Playwright que va dentro del propio reporte (también se puede descargar; en la versión web se abre en el visor de Playwright publicado junto a la web);
+  - si hay traza, **Pasos del test con imágenes de la pantalla**: la lista de pasos (con el que falla marcado) y, para cada uno, la imagen real de la pantalla justo antes o justo después (↑ ↓ para cambiar de paso, ← → para antes o después). Son los fotogramas que graba Playwright, así que se ven aunque el panel central del visor de trazas salga en blanco;
   - los reintentos y su historial en todas las ejecuciones.
 - **Informe / PDF de una ejecución:** el botón **Informe / PDF** del detalle de una ejecución abre un informe para imprimir o guardar como PDF (con «Guardar como PDF» en la ventana de impresión del navegador).
   - Los **fallidos** salen en una tabla: test, fichero y proyecto, módulo, error, reintentos, duración, fallos conocidos y la marca «Comprobado: OK» o «Sigue fallando» con su motivo y nota.

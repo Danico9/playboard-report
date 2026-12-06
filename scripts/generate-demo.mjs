@@ -128,8 +128,9 @@ function chunk(type, data) {
   crc.writeUInt32BE(crc32(td))
   return Buffer.concat([len, td, crc])
 }
-// Maqueta de una página: cabecera, menú lateral, tarjetas y un aviso rojo donde «falla»
-function fakeScreenshot(seed) {
+// Maqueta de una página: cabecera, menú lateral, tarjetas y un aviso rojo donde «falla».
+// Para los fotogramas de las trazas: focus resalta una tarjeta (la del paso) y alert: false quita el aviso
+function fakeScreenshot(seed, { focus = -1, alert = true } = {}) {
   const w = 640
   const h = 400
   const raw = Buffer.alloc((w * 3 + 1) * h)
@@ -142,9 +143,12 @@ function fakeScreenshot(seed) {
       let c = [245, 246, 248]
       if (y < 48) c = [36, 52, 88]
       else if (x < 160) c = [226, 230, 236]
-      for (const k of cards) if (x >= k.x && x < k.x + k.w && y >= k.y && y < k.y + k.h) c = y < k.y + 24 ? [210, 220, 235] : [255, 255, 255]
-      if (y >= alertY && y < alertY + 34 && x >= 180 && x < 600) c = [248, 215, 215]
-      if (y >= alertY && y < alertY + 34 && x >= 180 && x < 186) c = [208, 59, 59]
+      for (const [i, k] of cards.entries()) {
+        if (x >= k.x && x < k.x + k.w && y >= k.y && y < k.y + k.h) c = y < k.y + 24 ? (i === focus ? [57, 135, 229] : [210, 220, 235]) : [255, 255, 255]
+        if (i === focus && x >= k.x - 3 && x < k.x + k.w + 3 && y >= k.y - 3 && y < k.y + k.h + 3 && !(x >= k.x && x < k.x + k.w && y >= k.y && y < k.y + k.h)) c = [57, 135, 229]
+      }
+      if (alert && y >= alertY && y < alertY + 34 && x >= 180 && x < 600) c = [248, 215, 215]
+      if (alert && y >= alertY && y < alertY + 34 && x >= 180 && x < 186) c = [208, 59, 59]
       const o = y * (w * 3 + 1) + 1 + x * 3
       raw[o] = c[0]
       raw[o + 1] = c[1]
@@ -160,6 +164,50 @@ function fakeScreenshot(seed) {
     Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]),
     chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(raw)), chunk('IEND', Buffer.alloc(0)),
   ])
+}
+
+// Traza mínima con el formato de Playwright (test.trace + 0-trace.trace + fotogramas del screencast en resources/):
+// unos pasos inventados con su imagen «antes» y «después»; el último es el expect que falla.
+// La lee la vista de pasos del panel del test (src/lib/trace.js)
+const ANSI_RE = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g') // colores ANSI de los mensajes de error
+function fakeTrace({ seed, host, start, duration, error }) {
+  const steps = [
+    [`Navigate to "https://${host}/"`, 'goto'],
+    [`Click getByRole('link', { name: 'Productos' })`, 'click'],
+    [`Fill "camiseta" getByPlaceholder('Buscar productos')`, 'fill'],
+    [`Click getByRole('button', { name: 'Añadir al carrito' })`, 'click'],
+    // El último paso es el que falla: un click si el error es de un click (con su locator), si no un expect
+    /locator\.click/.test(error ?? '')
+      ? [`Click ${/waiting for (.+)/.exec(error.replace(ANSI_RE, ''))?.[1] ?? 'locator'}`, 'click']
+      : [`Expect "toBeVisible" getByText('Añadido al carrito')`, 'expect'],
+  ]
+  const mono = 1000
+  const ctx = (origin) => ({ version: 8, type: 'context-options', origin, browserName: 'chromium', playwrightVersion: '1.56.0', options: { viewport: { width: 640, height: 400 } }, platform: 'linux', wallTime: start, monotonicTime: mono, sdkLanguage: 'javascript' })
+  const test = [ctx('testRunner')]
+  const lib = [ctx('library')]
+  const resources = {}
+  const frame = (i, t, opts) => {
+    const sha1 = `page@demo-${hash(`${seed}-${i}`, 12)}.png`
+    resources[`resources/${sha1}`] = fakeScreenshot(seed, opts)
+    lib.push({ type: 'screencast-frame', pageId: 'page@demo', sha1, width: 640, height: 400, timestamp: t, frameSwapWallTime: start + (t - mono) })
+  }
+  const slot = Math.max(200, duration / (steps.length + 1))
+  test.push({ type: 'before', callId: 'hook@1', stepId: 'hook@1', startTime: mono, class: 'Test', method: 'hook', title: 'Before Hooks', params: {} })
+  test.push({ type: 'after', callId: 'hook@1', endTime: mono + slot / 2 })
+  frame(0, mono + slot / 2, { alert: false })
+  steps.forEach(([title, method], i) => {
+    const t0 = mono + slot * (i + 1)
+    const t1 = t0 + slot * 0.6
+    const last = i === steps.length - 1
+    const callId = `pw:api@${i + 2}`
+    test.push({ type: 'before', callId, stepId: callId, startTime: t0, class: 'Test', method: method === 'expect' ? 'expect' : 'pw:api', title, params: {} })
+    test.push({ type: 'after', callId, endTime: t1, ...(last && error ? { error: { message: error } } : {}) })
+    lib.push({ type: 'before', callId: `call@${i + 1}`, stepId: callId, startTime: t0, class: 'Frame', method, params: {}, pageId: 'page@demo' })
+    lib.push({ type: 'after', callId: `call@${i + 1}`, endTime: t1 })
+    frame(i + 1, t1 - 10, { focus: i % 4, alert: last && !!error })
+  })
+  const lines = (events) => strToU8(events.map((e) => JSON.stringify(e)).join('\n') + '\n')
+  return zipSync({ 'test.trace': lines(test), '0-trace.trace': lines(lib), ...resources })
 }
 
 const ERROR_CONTEXT = (title) => `# Page snapshot\n\n\`\`\`yaml\n- banner:\n  - link "TiendaDemo"\n  - searchbox "Buscar productos"\n- main:\n  - heading "${title}" [level=1]\n  - alert: "No se ha podido completar la operación"\n  - button "Reintentar"\n\`\`\`\n`
@@ -190,6 +238,10 @@ const hostOf = (start) => (start.getUTCHours() >= 11 ? 'qa.tienda-demo.example.c
 
 // Tests fallidos y flaky de cada ejecución, para las revisiones de ejemplo (reports/reviews.json)
 const failures = []
+
+// Solo las últimas ejecuciones llevan traza en sus fallos: con todas, los datos de ejemplo de la web tardarían en copiarse
+const TRACE_RUNS = 10
+let traceFrom = 0
 
 function buildRun(start, runIndex) {
   const day = start.toISOString().slice(0, 10)
@@ -228,6 +280,11 @@ function buildRun(start, runIndex) {
             const ctx = `data/${hash(`${id}${testId}${retry}ctx`, 40)}.md`
             fs.writeFileSync(path.join(dir, ctx), ERROR_CONTEXT(spec.describe))
             attachments.push({ name: 'error-context', contentType: 'text/markdown', path: ctx })
+            if (runIndex >= traceFrom) {
+              const trace = `data/${hash(`${id}${testId}${retry}trace`, 40)}.zip`
+              fs.writeFileSync(path.join(dir, trace), fakeTrace({ seed: runIndex * 1000 + retry + title.length, host, start: clock, duration, error }))
+              attachments.push({ name: 'trace', contentType: 'application/zip', path: trace })
+            }
           }
           attachments.push({ name: 'stdout', contentType: 'text/plain', body: `Iniciando «${title}» en https://${host}/…\nUsuario de prueba: demo+${runIndex}@example.com\n${error ? 'Fallo detectado, guardando captura.\n' : 'Completado.\n'}` })
           const r = {
@@ -444,6 +501,7 @@ export function generateDemo({ log = console.log } = {}) {
   fs.rmSync(DEMO_DIR, { recursive: true, force: true })
   fs.mkdirSync(RUNS_DIR, { recursive: true })
   const dates = runDates()
+  traceFrom = dates.length - TRACE_RUNS
   // Para ver la pantalla «Importar»: la antepenúltima ejecución queda como carpeta suelta en reports/
   // (con el nombre por defecto de Playwright) y las dos últimas como zips pendientes
   const toZip = dates.slice(-2)

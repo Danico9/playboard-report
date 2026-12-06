@@ -64,6 +64,7 @@ npm run demo
 6. `npm run lint`, `npm run build` y `npm run build:web` sin errores.
 7. Probado en el navegador en castellano e inglés, y en modo oscuro y claro.
 8. Documentación al día: `README.md` (usuarios) y `docs/ARCHITECTURE.md` (técnica); capturas si cambia algo visible de forma notable.
+   Y una entrada en `CHANGELOG.md` (novedades, de más reciente a más antiguo) con lo que ha cambiado para quien usa la app.
 9. Mensajes de commit en formato [Conventional Commits](https://www.conventionalcommits.org/es/) (`feat:`, `fix:`, `docs:`…).
 
 ## Uso de IA

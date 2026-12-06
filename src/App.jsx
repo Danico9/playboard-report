@@ -4,6 +4,7 @@ import Overview from './pages/Overview'
 import Calendar from './pages/Calendar'
 import Runs from './pages/Runs'
 import RunDetail from './pages/RunDetail'
+import Compare from './pages/Compare'
 import RunReport from './pages/RunReport'
 import Tests from './pages/Tests'
 import TestDetail from './pages/TestDetail'
@@ -30,6 +31,7 @@ export default function App() {
           <Route path="calendario" element={<Calendar />} />
           <Route path="ejecuciones" element={<Runs />} />
           <Route path="ejecucion/:id" element={<RunDetail />} />
+          <Route path="comparar" element={<Compare />} />
           <Route path="tests" element={<Tests />} />
           <Route path="test" element={<TestDetail />} />
           <Route path="errores" element={<Errors />} />

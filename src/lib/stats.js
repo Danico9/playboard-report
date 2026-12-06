@@ -133,6 +133,42 @@ export function compareRuns(summary, runIndex) {
   return out
 }
 
+// ─── Comparar dos ejecuciones cualesquiera (pages/Compare.jsx) ───
+// Categorías del cambio de un test de la ejecución A a la B, en el orden en que se listan
+export const DIFF_CATEGORIES = ['worse', 'otherError', 'sameFail', 'flaky', 'new', 'gone', 'skip', 'better', 'unchanged']
+// Más lento: al menos +50 % y +5 s
+const SLOWER_RATIO = 1.5
+const SLOWER_MIN_MS = 5000
+
+function diffCategory(a, b) {
+  if (!a) return 'new'
+  if (!b) return 'gone'
+  const [oa, ob] = [a[1], b[1]]
+  const ok = (o) => o === 'passed' || o === 'flaky'
+  if (ok(oa) && ob === 'failed') return 'worse'
+  if (oa === 'failed' && ok(ob)) return 'better'
+  if (oa === 'flaky' && ob === 'passed') return 'better'
+  if (oa === 'passed' && ob === 'flaky') return 'flaky'
+  if (oa === 'failed' && ob === 'failed') return a[3] === b[3] ? 'sameFail' : 'otherError'
+  if (oa !== ob && (oa === 'skipped' || ob === 'skipped')) return 'skip'
+  return 'unchanged'
+}
+
+// Filas: { key, category, a, b, slower } con a/b = [runIndex, estado, duración, firma, reintentos] o null
+export function diffRuns(summary, ia, ib) {
+  const rows = []
+  for (const [key, entries] of Object.entries(summary.results)) {
+    const a = entries.find((e) => e[0] === ia) ?? null
+    const b = entries.find((e) => e[0] === ib) ?? null
+    if (!a && !b) continue
+    const ran = (x) => x && x[1] !== 'skipped' && x[2] > 0
+    const slower = ran(a) && ran(b) && b[2] - a[2] >= SLOWER_MIN_MS && b[2] >= a[2] * SLOWER_RATIO
+    rows.push({ key, category: diffCategory(a, b), a, b, slower })
+  }
+  const order = Object.fromEntries(DIFF_CATEGORIES.map((c, i) => [c, i]))
+  return rows.sort((x, y) => order[x.category] - order[y.category] || (summary.tests[x.key]?.file ?? '').localeCompare(summary.tests[y.key]?.file ?? ''))
+}
+
 export function signatureRows(summary, runIndexes) {
   const idx = new Set(runIndexes)
   const map = new Map()

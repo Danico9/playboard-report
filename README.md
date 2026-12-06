@@ -29,6 +29,8 @@ El reporte HTML de Playwright es muy completo, pero solo muestra una ejecución.
 | **Modo claro** | **Interfaz en inglés** |
 | ![Pantalla de bienvenida de la versión web](docs/screenshots/web-welcome-dark.png) | ![Importar zips en la versión web](docs/screenshots/web-import-dark.png) |
 | **Versión web**: elige tu carpeta o mira los datos de ejemplo | **Importar** en la versión web, con «Añadir zips…» |
+| ![Comparar dos ejecuciones](docs/screenshots/compare-dark.png) | ![Comparar dos ejecuciones, en inglés](docs/screenshots/compare-dark-en.png) |
+| **Comparar** dos ejecuciones cualesquiera | **Comparar**, con la interfaz en inglés |
 
 </details>
 
@@ -50,6 +52,7 @@ El reporte HTML de Playwright es muy completo, pero solo muestra una ejecución.
   - el botón **Abrir trace**, que abre la traza en el visor de Playwright que va dentro del propio reporte (también se puede descargar; en la versión web se abre en el visor de Playwright publicado junto a la web);
   - si hay traza, **Pasos del test con imágenes de la pantalla**: la lista de pasos (con el que falla marcado) y, para cada uno, la imagen real de la pantalla justo antes o justo después (↑ ↓ para cambiar de paso, ← → para antes o después). Son los fotogramas que graba Playwright, así que se ven aunque el panel central del visor de trazas salga en blanco;
   - los reintentos y su historial en todas las ejecuciones.
+- **Comparar ejecuciones:** el botón **Comparar** del detalle de una ejecución abre `/comparar` con la anterior de su entorno; se puede elegir cualquier par (A antes, B después) o intercambiarlas. Muestra las dos lado a lado (% de éxito, estados, duración y la diferencia) y los tests que cambian, agrupados: empeoran, error distinto, mismo fallo, ahora flaky, nuevos, ya no están, a o desde saltado, mejoran, más lentos (+50 % y +5 s) y, ocultos por defecto, sin cambios. Cada estado lleva al test dentro de su ejecución. Si son de entornos distintos, avisa.
 - **Informe / PDF de una ejecución:** el botón **Informe / PDF** del detalle de una ejecución abre un informe para imprimir o guardar como PDF (con «Guardar como PDF» en la ventana de impresión del navegador).
   - Los **fallidos** salen en una tabla: test, fichero y proyecto, módulo, error, reintentos, duración, fallos conocidos y la marca «Comprobado: OK» o «Sigue fallando» con su motivo y nota.
   - Los **flaky**, **pasados** y **saltados** salen en listas compactas por fichero (a dos columnas, con el icono de su estado), para que el informe no se alargue aunque haya muchos tests.

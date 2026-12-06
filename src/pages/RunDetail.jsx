@@ -157,6 +157,8 @@ export default function RunDetail() {
         <div className="row wrap">
           {prev && <Link className="btn" to={runLink(prev)} title={`${prev.date} ${prev.time}`}>◀ {t('Anterior')}</Link>}
           {next && <Link className="btn" to={runLink(next)} title={`${next.date} ${next.time}`}>{t('Siguiente')} ▶</Link>}
+          <Link className="btn" to={`/comparar?${prev ? `a=${encodeURIComponent(prev.id)}&` : ''}b=${encodeURIComponent(run.id)}`}
+            title={t('Comparar esta ejecución con la anterior de su entorno (se puede elegir otra)')}>⇄ {t('Comparar')}</Link>
           <a className="btn" href={appUrl(`/ejecucion/${encodeURIComponent(run.id)}/informe${mod ? `?mod=${encodeURIComponent(mod)}` : ''}`)} target="_blank" rel="noreferrer"
             title={t('Informe para imprimir o guardar como PDF: los fallidos con todo su detalle y el resto en listas')}>
             🖶 {t('Informe / PDF')}

@@ -259,6 +259,13 @@ table.table { width: 100%; border-collapse: collapse; }
 .ansi.wrap-lines { white-space: pre-wrap; word-break: break-word; }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+/* Comparar ejecuciones (pages/Compare.jsx): tipo de cambio de cada test (siempre con texto, no solo color) */
+.chip.diff-bad { background: var(--failed-soft); color: var(--failed-text); }
+.chip.diff-good { background: var(--passed-soft); color: var(--passed-text); }
+.chip.diff-warn { background: var(--flaky-soft); color: var(--flaky-text); }
+.chip.diff-neutral { background: var(--surface-2); color: var(--text-2); }
+.compare-metrics td:first-child { width: 160px; }
+
 /* Timeline por worker (components/WorkerTimeline.jsx): etiquetas fijas a la izquierda y barras con scroll horizontal */
 .tl-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 10px; }
 .tl-labels { display: flex; flex-direction: column; padding-top: 22px; }

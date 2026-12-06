@@ -259,6 +259,21 @@ table.table { width: 100%; border-collapse: collapse; }
 .ansi.wrap-lines { white-space: pre-wrap; word-break: break-word; }
 
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+/* Botón «Exportar» del Resumen (components/ExportMenu.jsx) */
+.export-menu { position: relative; }
+.export-menu > summary { list-style: none; }
+.export-menu > summary::-webkit-details-marker { display: none; }
+.export-list {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; width: 320px; padding: 6px;
+  display: flex; flex-direction: column; gap: 2px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; box-shadow: 0 12px 30px var(--shadow);
+}
+.export-list button {
+  display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 8px 10px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--text); cursor: pointer; font: inherit;
+}
+.export-list button:hover, .export-list button:focus-visible { background: var(--surface-2); }
+
 /* Comparar ejecuciones (pages/Compare.jsx): tipo de cambio de cada test (siempre con texto, no solo color) */
 .chip.diff-bad { background: var(--failed-soft); color: var(--failed-text); }
 .chip.diff-good { background: var(--passed-soft); color: var(--passed-text); }

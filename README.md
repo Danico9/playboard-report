@@ -39,6 +39,7 @@ El reporte HTML de Playwright es muy completo, pero solo muestra una ejecución.
 ## Características
 
 - **Resumen del periodo:** % de éxito, fallidos, flaky, saltados y duración media, comparados con el periodo anterior. Gráficas por ejecución.
+- **Exportar:** el botón **⤓ Exportar** del Resumen descarga el periodo y el entorno que estás viendo como **resumen en Markdown** (cifras con el periodo anterior, módulos, tests más problemáticos, errores y ejecuciones: para pegar en Jira, Confluence o un correo) o como **CSV** de tests, ejecuciones o errores. Salen en el idioma de la interfaz; en castellano los CSV usan `;` y coma decimal, como espera Excel en español. El fichero se genera en el navegador: no sale nada de tu equipo.
   - Listas de fallos nuevos, tests arreglados y tests nuevos.
   - Rankings: los que más fallan, los más flaky y los más lentos.
 - **Selector de periodo común a todas las pantallas:** Todo, Año, Mes, Semana, Día o un Rango de fechas. El periodo va en la URL, así que puedes guardar o compartir la vista.

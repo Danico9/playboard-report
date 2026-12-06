@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import PeriodToolbar from '../components/PeriodToolbar'
+import ExportMenu from '../components/ExportMenu'
 import { DurationChart, RateChart, RunsChart } from '../components/charts'
 import { Empty, ErrorBox, Kpi, Loading, StatusBar, StatusChip, StatusLegend, TestLink } from '../components/ui'
 import { useReport } from '../lib/useReport'
@@ -42,7 +43,8 @@ function TopList({ title, sub, rows, value, empty }) {
 }
 
 export default function Overview() {
-  const { res, summary, period, setPeriod, runs, prevRuns, runIndexes } = useReport()
+  const report = useReport()
+  const { res, summary, period, setPeriod, runs, prevRuns, runIndexes } = report
   const navigate = useNavigate()
   const location = useLocation()
   const pending = pendingZips(useZips().data).length
@@ -115,6 +117,7 @@ export default function Overview() {
           <h1>{t('Resumen')}</h1>
           <p>{plural(runs.length, 'ejecución', 'ejecuciones')} · {t('{n} tests distintos', { n: fmtNum(rows.length) })} · {t('del {from} al {to}', { from: fmtDate(runs[0].date), to: fmtDate(lastRun.date) })}</p>
         </div>
+        <ExportMenu report={report} />
       </div>
 
       <div className="grid kpis">
